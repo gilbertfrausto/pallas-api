@@ -3,7 +3,7 @@ const PORT = process.env.PORT || 5000;
 const server = express();
 const bodyParser = require('body-parser');
 const blockchainRouter = require('./blockchain/blockchian-router');
-const Cors = require('Cors');
+const Cors = require('cors');
 
 server.use(bodyParser.urlencoded({ extended: false }));
 server.use(bodyParser.json());
