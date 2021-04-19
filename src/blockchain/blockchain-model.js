@@ -1,4 +1,4 @@
-const web3 = require('../web3');
+import web3 from '../web3.js';
 
 async function get(account) {
   const balance = await web3.eth.getBalance(account);
@@ -6,8 +6,11 @@ async function get(account) {
   return Promise.resolve(balanceInEth);  
 }
 
-function getById() {
-  return Promise.resolve('getById wired')
+async function getBalance(account) {
+  const balance = await web3.eth.getBalance(account);
+  console.log(balance)
+  const balanceInEth = web3.utils.fromWei(balance, "ether");
+  return Promise.resolve(balanceInEth); 
 }
 
 function create() {
@@ -22,9 +25,9 @@ function remove() {
   return Promise.resolve('delete wired')
 }
 
-module.exports = {
+export {
   get,
-  getById,
+  getBalance,
   create,
   update,
   remove,
