@@ -1,6 +1,5 @@
-import {web3Service} from '../web3.js';
-
-const web3 = web3Service().then(res => res);
+import web3Service from '../web3.js';
+const web3 = web3Service.getWeb3();
 
 async function get(account) {
   const balance = await web3.eth.getBalance(account);
