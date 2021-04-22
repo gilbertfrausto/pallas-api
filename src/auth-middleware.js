@@ -1,5 +1,6 @@
 // const admin = require('./firebase-service');
 import {admin} from './firebase-service.js';
+import {checkUsername}  from './encrpytion-service.js';
 
 /**
  * Grab token and add to the reqquest object
@@ -9,7 +10,8 @@ import {admin} from './firebase-service.js';
  */
 function getAuthToken(req, res, next) {
 	const authorization = req?.headers?.authorization;
-	const [bearer, token] = (authorization && authorization.length > 0)  ? authorization.split(' ') : [undefined, undefined];
+	const [bearer, token] = (authorization && authorization.length > 0)  
+			? authorization.split(' ') : [undefined, undefined];
 	req.authToken = (bearer === 'Bearer') ? token : undefined;
 	next();
 }
@@ -41,16 +43,21 @@ export function checkIfAuthenticated(req, res, next) {
  * @param {Function} next 
  */
 export function validateIpAddress(req, res, next) {
-	// Get the ID token passed.
-	// Verify the ID token, check if revoked and decode its payload.
-	// Get the request IP address.
-	// Invalid IP address, take action quickly and revoke all user's refresh tokens.
-	// Access is valid. Try to return data.
+	const {account} = req.body;
+	const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || undefined;
+	const userAndIpMatch = checkUsername(ip, account);
+
+	if (!userAndIpMatch) {
+		next();
+	} else {
+		res.status(401).send({ error: 'Server error!' })
+	}
+
 }
 
 // app.post('/getRestrictedData', (req, res) => {
 //   // Get the ID token passed.
-//   const idToken = req.body.idToken;
+//   const idToken = req.body.sus;
 //   // Verify the ID token, check if revoked and decode its payload.
 //   admin.auth().verifyIdToken(idToken, true).then((claims) => {
 //     // Get the user's previous IP addresses, previously saved.

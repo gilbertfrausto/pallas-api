@@ -1,6 +1,7 @@
 import express from 'express';
 import * as wallet from './wallet-model.js';
 import {db} from '../firebase-service.js';
+import {createUserID}  from '../encrpytion-service.js';
 
 export const walletRouter = express.Router();
 
@@ -13,20 +14,19 @@ walletRouter.get('/', async (req, res, next) => {
   }
 });
 
-
 walletRouter.post('/', async (req, res, next) => {
   try {
     const {account} = req.body;
-    const token = await wallet.getCustomTokenForWallet(account);
     const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || undefined;
-    console.log(req)
-    console.log(ip)
+    const username = createUserID(ip);
+    const token = await wallet.getCustomTokenForWallet(username);
     const docRef = db.collection('users').doc(account);
 
     await docRef.set({
-      account,
-      token,
-      ip
+      username: username,
+      account: account,
+      token: token,
+      ip: ip
     });
 
     res.json(token);
@@ -37,4 +37,4 @@ walletRouter.post('/', async (req, res, next) => {
 
 walletRouter.use((err, req, res, next) => {
   res.status(500).json({ message: err.message, stack: err.stack })
-})
+});
