@@ -8,7 +8,7 @@
     "start": "nodemon index.js",
     "update-nft-count": "node src/scripts/update-nft-count.js",
     "update-nft-count:dev": "nodemon src/scripts/update-nft-count.js",
-    "store-nft-by-useer": "nodemon src/scripts/store-nft-by-user.js"
+    "store-nft-by-user": "node src/scripts/store-nft-by-user.js"
   },
   "author": "",
   "license": "ISC",
