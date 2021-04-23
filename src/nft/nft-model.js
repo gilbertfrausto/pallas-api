@@ -1,25 +1,59 @@
-import {admin} from '../firebase-service.js';
+import {admin, db} from '../firebase-service.js';
 import web3Service from '../web3.js';
 import axios from 'axios';
-import {fetchNfts} from '../utility/generator.js';
+import {fetchNfts} from './nft-generator.js';
 
-async function fetchNftByUrl(count) {
-  const url = await web3Service.getToken().methods.tokenURI(count).call();
+export const DB = {
+  COLLECTION: 'nft-owners-of',
+  DOC: 'accounts'
+}
+
+/**
+ * Get url for requrest nft id
+ * @param {number} count 
+ * @returns {Promise<AxiosResponse<string>>}
+ */
+async function fetchNftByUrl(id) {
+  const url = await web3Service.getToken().methods.tokenURI(id).call();
   const nft = await axios.get(url);
   return nft;
 }
 
+/**
+ * Get current NFT count
+ * @returns {Promise<number>}
+ */
+async function getNftCount() {
+  const max_count = web3Service.getToken().methods.tokenCount().call();
+  return Promise.resolve(max_count); 
+}
+
+/**
+ * Get nfts by account
+ * @returns {Prmoise<any>}
+ */
+ async function getAllNftsByAccount(account) {
+  const docRef = await db.collection(DB.COLLECTION).doc(DB.DOC);
+  const listOfIds = await (await docRef.get(account)).data();
+  return Promise.resolve(listOfIds); 
+}
+
+
+/**
+ * Get all nfts
+ * @returns {Prmoise<any>}
+ */
 async function getAllNfts() {
   const nftrCount = await getNftCount();
   const tracks = await fetchNfts(1, nftrCount);
   return Promise.resolve(tracks); 
 }
 
-async function getNftCount() {
-  const max_count = web3Service.getToken().methods.tokenCount().call();
-  return Promise.resolve(max_count); 
-}
-
+/**
+ * Get nft by ID
+ * @param {string} id 
+ * @returns {Promise<JSON>}
+ */
 async function getNftById(id) {
   const nft = await fetchNftByUrl(Number(id));
   const all = await getAllNfts();
@@ -30,7 +64,8 @@ async function getNftById(id) {
 export {
   getAllNfts,
   getNftById,
-  getNftCount
+  getNftCount,
+  getAllNftsByAccount
 };
 
 

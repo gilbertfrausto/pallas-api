@@ -33,6 +33,16 @@ nftRouter.get('/:id', async (req, res, next) => {
   }
 });
 
+nftRouter.get('/ids/:account', async (req, res, next) => {
+  try {
+    const {account} = req.params;
+    const listOfNftIds = await nft.getAllNftsByAccount(account);
+    res.json(listOfNftIds);
+  } catch (err) {
+    next(err)
+  }
+});
+
 
 nftRouter.post('/', async (req, res, next) => {
   try {

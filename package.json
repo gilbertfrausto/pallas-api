@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon index.js"
+    "start": "nodemon index.js",
+    "update-nft-count": "node src/scripts/update-nft-count.js",
+    "update-nft-count:dev": "nodemon src/scripts/update-nft-count.js",
+    "store-nft-by-useer": "nodemon src/scripts/store-nft-by-user.js"
   },
   "author": "",
   "license": "ISC",
@@ -17,6 +20,7 @@
     "dotenv": "^8.2.0",
     "express": "^4.17.1",
     "firebase-admin": "^9.6.0",
+    "throng": "^5.0.0",
     "web3": "^1.3.5"
   },
   "devDependencies": {
